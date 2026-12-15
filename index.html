@@ -380,18 +380,48 @@
     .modal-header h2 { margin: 0; }
     .modal-body { display: grid; gap: 12px; padding: 20px; }
     .field { display: grid; gap: 5px; color: #555; font-weight: 600; }
-    .field input, .field textarea {
+    .field input, .field textarea, .field select {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid #aaa;
       border-radius: 4px;
       resize: vertical;
     }
+    .field textarea { min-height: 100px; }
+    .field select { background: white; }
     .modal-footer {
       display: flex;
       justify-content: flex-end;
       padding: 12px 20px;
       border-top: 1px solid #ddd;
+    }
+    .experience-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .experience-actions .icon-button { width: 30px; height: 30px; font-size: 16px; }
+    .sidebar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sidebar-heading h3 { margin: 0 0 12px; }
+    .sidebar-heading .icon-button { margin-bottom: 12px; }
+    .person-avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e5ede8;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .person-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .person-actions .icon-button { width: 30px; height: 30px; font-size: 16px; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .toast {
@@ -475,24 +505,26 @@
         <div class="profile-body">
           <img class="profile-photo" id="profilePhoto" src="foto%20LMS%20mentor.png" alt="Foto Husni Tamrin">
           <button class="edit-photo" id="editProfilePhoto" aria-label="Ubah foto profil" title="Ubah foto profil">✎</button>
+          <input class="visually-hidden" type="file" id="photoInput" accept="image/*" aria-label="Pilih foto profil">
           <div class="profile-actions">
+            <button class="btn primary" id="editProfile">Edit profil</button>
             <button class="btn primary" id="connectBtn">Terhubung</button>
             <button class="btn" id="messageBtn">Pesan</button>
             <button class="btn" id="moreBtn">Lainnya</button>
           </div>
           <div class="identity">
             <div>
-              <h1 id="profileName">Husni Tamrin <span class="verified">●</span></h1>
+              <h1><span id="profileName">Husni Tamrin</span> <span class="verified" aria-label="Terverifikasi">●</span></h1>
               <p class="headline" id="profileHeadline">Frontend Developer | UI/UX Enthusiast | Membuat pengalaman digital yang sederhana dan bermanfaat</p>
-              <p class="location">Jakarta, Indonesia · <a href="#" id="contactLink">Info kontak</a></p>
+              <p class="location"><span id="profileLocation">Jakarta, Indonesia</span> · <a href="#" id="contactLink">Info kontak</a></p>
               <div class="profile-stats">
                 <span><strong>1.248</strong> koneksi</span>
                 <span><strong>3.532</strong> pengikut</span>
               </div>
             </div>
             <div class="affiliation">
-              <div class="org"><span class="org-icon">N</span><span>Nusantara Digital</span></div>
-              <div class="org"><span class="org-icon">U</span><span>Universitas Indonesia</span></div>
+              <div class="org"><span class="org-icon">N</span><span id="profileCompany">Nusantara Digital</span></div>
+              <div class="org"><span class="org-icon">U</span><span id="profileEducation">Universitas Indonesia</span></div>
             </div>
           </div>
         </div>
@@ -516,24 +548,7 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
             <h2>Pengalaman</h2>
             <button class="icon-button" id="addExperience" aria-label="Tambah pengalaman">＋</button>
           </div>
-          <div class="experience-row">
-            <div class="company-logo">ND</div>
-            <div>
-              <div class="role">Frontend Developer</div>
-              <div class="company">Nusantara Digital · Penuh waktu</div>
-              <div class="date">Mar 2023 — Sekarang · 3 thn</div>
-              <div class="description">Mengembangkan aplikasi web responsif, membangun komponen reusable, dan meningkatkan performa antarmuka untuk ribuan pengguna.</div>
-            </div>
-          </div>
-          <div class="experience-row">
-            <div class="company-logo">ST</div>
-            <div>
-              <div class="role">Web Developer</div>
-              <div class="company">Studio Teknologi · Kontrak</div>
-              <div class="date">Jan 2021 — Feb 2023 · 2 thn 2 bln</div>
-              <div class="description">Membangun website perusahaan dan produk landing page dengan fokus pada hasil, aksesibilitas, dan SEO.</div>
-            </div>
-          </div>
+          <div id="experienceList"></div>
         </div>
       </section>
 
@@ -541,29 +556,25 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
         <div class="card-section">
           <div class="section-heading">
             <h2>Keahlian</h2>
-            <button class="icon-button" aria-label="Edit keahlian">✎</button>
+            <button class="icon-button" id="editSkills" aria-label="Edit keahlian">✎</button>
           </div>
-          <div class="skills">
-            <button class="skill">JavaScript</button>
-            <button class="skill">React</button>
-            <button class="skill">HTML &amp; CSS</button>
-            <button class="skill">UI/UX Design</button>
-            <button class="skill">Figma</button>
-            <button class="skill">Git</button>
-          </div>
+          <div class="skills" id="skillsList"></div>
         </div>
       </section>
     </div>
 
     <aside class="sidebar">
       <section class="card sidebar-card">
-        <h3>Publikasi profil &amp; URL</h3>
-        <div class="public-item">
-          <span>Profil publik Anda</span>
-          <small>●</small>
+        <div class="sidebar-heading">
+          <h3>Publikasi profil &amp; URL</h3>
+          <button class="icon-button" id="editPublicProfile" aria-label="Edit publikasi profil">✎</button>
         </div>
         <div class="public-item">
-          <span>linkedin.com/in/husnitamrin</span>
+          <span>Profil publik Anda</span>
+          <small id="publicProfileStatus">● Aktif</small>
+        </div>
+        <div class="public-item">
+          <span id="publicProfileUrl">linkedin.com/in/husnitamrin</span>
         </div>
       </section>
 
@@ -573,39 +584,22 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
       </section>
 
       <section class="card sidebar-card">
-        <h3>Orang yang mungkin Anda kenal</h3>
-        <div class="people">
-          <div class="person">
-            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Tracy Taka">
-            <div><strong>Ayu Lestari</strong><small>Product Designer di Kreasi Labs</small><button class="connect-mini">+ Terhubung</button></div>
-          </div>
-          <div class="person">
-            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80" alt="Raka Mahendra">
-            <div><strong>Raka Mahendra</strong><small>Backend Engineer di Arunika</small><button class="connect-mini">+ Terhubung</button></div>
-          </div>
-          <div class="person">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Nadia Putri">
-            <div><strong>Nadia Putri</strong><small>UI Engineer di Pixelworks</small><button class="connect-mini">+ Terhubung</button></div>
-          </div>
+        <div class="sidebar-heading">
+          <h3>Orang yang mungkin Anda kenal</h3>
+          <button class="icon-button" id="addSuggestedPerson" aria-label="Tambah orang">＋</button>
         </div>
+        <div class="people" id="suggestedPeople"></div>
       </section>
     </aside>
   </main>
 
-  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal">
       <div class="modal-header">
         <h2 id="modalTitle">Edit profil</h2>
         <button class="icon-button" id="closeModal" aria-label="Tutup">×</button>
       </div>
-      <div class="modal-body">
-        <label class="field">Nama
-          <input id="nameInput" value="Husni Tamrin">
-        </label>
-        <label class="field">Headline
-          <textarea id="headlineInput" rows="3">Frontend Developer | UI/UX Enthusiast | Membuat pengalaman digital yang sederhana dan bermanfaat</textarea>
-        </label>
-      </div>
+      <div class="modal-body" id="modalFields"></div>
       <div class="modal-footer">
         <button class="btn primary" id="saveProfile">Simpan</button>
       </div>
@@ -617,6 +611,54 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
   <script>
     const modal = document.getElementById("editModal");
     const toast = document.getElementById("toast");
+    const modalFields = document.getElementById("modalFields");
+    const storageKey = "biolinkProfile";
+    const defaultProfile = {
+      name: "Husni Tamrin",
+      headline: "Frontend Developer | UI/UX Enthusiast | Membuat pengalaman digital yang sederhana dan bermanfaat",
+      location: "Jakarta, Indonesia",
+      email: "husni@example.com",
+      company: "Nusantara Digital",
+      education: "Universitas Indonesia",
+      publicEnabled: true,
+      publicUrl: "linkedin.com/in/husnitamrin",
+      about: "Frontend Developer dengan pengalaman membangun antarmuka web yang cepat, aksesibel, dan mudah digunakan. Saya menyukai kolaborasi lintas disiplin untuk mengubah ide menjadi produk digital yang berdampak.\n\nMinat utama: JavaScript, React, desain sistem, dan pengembangan web modern.",
+      photo: "foto%20LMS%20mentor.png",
+      experiences: [
+        {
+          role: "Frontend Developer",
+          company: "Nusantara Digital",
+          employment: "Penuh waktu",
+          dates: "Mar 2023 — Sekarang · 3 thn",
+          description: "Mengembangkan aplikasi web responsif, membangun komponen reusable, dan meningkatkan performa antarmuka untuk ribuan pengguna."
+        },
+        {
+          role: "Web Developer",
+          company: "Studio Teknologi",
+          employment: "Kontrak",
+          dates: "Jan 2021 — Feb 2023 · 2 thn 2 bln",
+          description: "Membangun website perusahaan dan produk landing page dengan fokus pada hasil, aksesibilitas, dan SEO."
+        }
+      ],
+      skills: ["JavaScript", "React", "HTML & CSS", "UI/UX Design", "Figma", "Git"],
+      suggestedPeople: [
+        {
+          name: "Tracy Taka",
+          headline: "Product Designer di Kreasi Labs",
+          photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
+        },
+        {
+          name: "Raka Mahendra",
+          headline: "Backend Engineer di Arunika",
+          photo: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&q=80"
+        },
+        {
+          name: "Nadia Putri",
+          headline: "UI Engineer di Pixelworks",
+          photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+        }
+      ]
+    };
 
     function showToast(message) {
       toast.textContent = message;
@@ -625,29 +667,333 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
       showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    document.getElementById("editProfilePhoto").addEventListener("click", () => {
-      modal.querySelector("#modalTitle").textContent = "Edit profil";
-      modal.classList.add("open");
-    });
+    let profile = { ...defaultProfile };
+    try {
+      const savedProfile = localStorage.getItem(storageKey);
+      if (savedProfile) {
+        const parsedProfile = JSON.parse(savedProfile);
+        if (!parsedProfile || typeof parsedProfile !== "object"
+          || !Array.isArray(parsedProfile.experiences) || !Array.isArray(parsedProfile.skills)
+          || (parsedProfile.suggestedPeople !== undefined && !Array.isArray(parsedProfile.suggestedPeople))) {
+          throw new Error("Format data profil tidak sesuai.");
+        }
+        profile = { ...defaultProfile, ...parsedProfile };
+      }
+    } catch (error) {
+      console.error("Gagal membaca data profil tersimpan:", error);
+      showToast("Data profil tersimpan tidak dapat dibaca. Profil awal ditampilkan.");
+    }
 
-    document.getElementById("editAbout").addEventListener("click", () => {
-      modal.querySelector("#modalTitle").textContent = "Edit profil";
-      modal.classList.add("open");
-    });
+    function renderExperiences() {
+      const experienceList = document.getElementById("experienceList");
+      experienceList.replaceChildren();
+      profile.experiences.forEach((experience, index) => {
+        const row = document.createElement("div");
+        row.className = "experience-row";
 
-    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (event) => {
-      if (event.target === modal) modal.classList.remove("open");
-    });
+        const logo = document.createElement("div");
+        logo.className = "company-logo";
+        logo.textContent = experience.company.split(/\s+/).map((word) => word[0] || "").join("").slice(0, 2).toUpperCase();
 
-    document.getElementById("saveProfile").addEventListener("click", () => {
-      const name = document.getElementById("nameInput").value.trim();
-      const headline = document.getElementById("headlineInput").value.trim();
-      if (!name) return showToast("Nama tidak boleh kosong");
-      document.getElementById("profileName").innerHTML = `${name} <span class="verified">●</span>`;
-      if (headline) document.getElementById("profileHeadline").textContent = headline;
+        const details = document.createElement("div");
+        const role = document.createElement("div");
+        role.className = "role";
+        role.textContent = experience.role;
+
+        const company = document.createElement("div");
+        company.className = "company";
+        company.textContent = [experience.company, experience.employment].filter(Boolean).join(" · ");
+
+        const dates = document.createElement("div");
+        dates.className = "date";
+        dates.textContent = experience.dates;
+
+        const description = document.createElement("div");
+        description.className = "description";
+        description.textContent = experience.description;
+
+        const actions = document.createElement("div");
+        actions.className = "experience-actions";
+        [["edit", "Edit", "✎"], ["delete", "Hapus", "×"]].forEach(([action, label, icon]) => {
+          const button = document.createElement("button");
+          button.className = "icon-button";
+          button.type = "button";
+          button.dataset.action = action;
+          button.dataset.index = String(index);
+          button.setAttribute("aria-label", `${label} pengalaman ${index + 1}`);
+          button.textContent = icon;
+          actions.append(button);
+        });
+
+        details.append(role, company, dates, description, actions);
+        row.append(logo, details);
+        experienceList.append(row);
+      });
+    }
+
+    function renderPublicProfile() {
+      const status = document.getElementById("publicProfileStatus");
+      status.textContent = profile.publicEnabled ? "● Aktif" : "○ Nonaktif";
+      status.style.color = profile.publicEnabled ? "var(--green)" : "var(--muted)";
+      document.getElementById("publicProfileUrl").textContent = profile.publicUrl;
+    }
+
+    function renderSuggestedPeople() {
+      const peopleList = document.getElementById("suggestedPeople");
+      peopleList.replaceChildren();
+      profile.suggestedPeople.forEach((person, index) => {
+        const row = document.createElement("div");
+        row.className = "person";
+
+        if (person.photo) {
+          const image = document.createElement("img");
+          image.src = person.photo;
+          image.alt = `Foto ${person.name}`;
+          row.append(image);
+        } else {
+          const avatar = document.createElement("div");
+          avatar.className = "person-avatar";
+          avatar.setAttribute("aria-hidden", "true");
+          avatar.textContent = person.name.split(/\s+/).map((word) => word[0] || "").join("").slice(0, 2).toUpperCase();
+          row.append(avatar);
+        }
+
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = person.name;
+        const headline = document.createElement("small");
+        headline.textContent = person.headline;
+        const actions = document.createElement("div");
+        actions.className = "person-actions";
+
+        const connect = document.createElement("button");
+        connect.className = "connect-mini";
+        connect.type = "button";
+        connect.textContent = "+ Terhubung";
+
+        [["edit", "Edit", "✎"], ["delete", "Hapus", "×"]].forEach(([action, label, icon]) => {
+          const button = document.createElement("button");
+          button.className = "icon-button";
+          button.type = "button";
+          button.dataset.action = action;
+          button.dataset.index = String(index);
+          button.setAttribute("aria-label", `${label} ${person.name}`);
+          button.textContent = icon;
+          actions.append(button);
+        });
+
+        actions.prepend(connect);
+        details.append(name, headline, actions);
+        row.append(details);
+        peopleList.append(row);
+      });
+    }
+
+    function renderProfile() {
+      document.getElementById("profileName").textContent = profile.name;
+      document.getElementById("profileHeadline").textContent = profile.headline;
+      document.getElementById("profileLocation").textContent = profile.location;
+      document.getElementById("profileCompany").textContent = profile.company;
+      document.getElementById("profileEducation").textContent = profile.education;
+      document.getElementById("aboutText").textContent = profile.about;
+      document.getElementById("profilePhoto").src = profile.photo;
+      document.querySelector(".nav-avatar").src = profile.photo;
+      document.getElementById("profilePhoto").alt = `Foto ${profile.name}`;
+      document.querySelector(".nav-avatar").alt = `Foto ${profile.name}`;
+      renderExperiences();
+      renderPublicProfile();
+      renderSuggestedPeople();
+
+      const skillsList = document.getElementById("skillsList");
+      skillsList.replaceChildren();
+      profile.skills.forEach((skill) => {
+        const item = document.createElement("span");
+        item.className = "skill";
+        item.textContent = skill;
+        skillsList.append(item);
+      });
+    }
+
+    function saveData(nextProfile, message) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(nextProfile));
+      } catch (error) {
+        console.error("Gagal menyimpan data profil:", error);
+        showToast("Perubahan tidak tersimpan. Periksa ruang penyimpanan browser.");
+        return false;
+      }
+      profile = nextProfile;
+      renderProfile();
+      closeModal();
+      showToast(message);
+      return true;
+    }
+
+    function closeModal() {
       modal.classList.remove("open");
-      showToast("Perubahan profil disimpan");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function openEditor(title, fields, onSave) {
+      modal.querySelector("#modalTitle").textContent = title;
+      modalFields.replaceChildren();
+      fields.forEach((field) => {
+        const label = document.createElement("label");
+        label.className = "field";
+        label.append(document.createTextNode(field.label));
+        const control = document.createElement(field.options ? "select" : (field.multiline ? "textarea" : "input"));
+        control.dataset.key = field.key;
+        if (!field.multiline && !field.options) control.type = field.type || "text";
+        if (field.multiline) control.rows = field.rows || 4;
+        if (field.options) {
+          field.options.forEach((option) => {
+            const optionElement = document.createElement("option");
+            optionElement.value = option.value;
+            optionElement.textContent = option.label;
+            control.append(optionElement);
+          });
+        }
+        control.value = field.value === undefined ? "" : field.value;
+        control.required = Boolean(field.required);
+        if (field.placeholder) control.placeholder = field.placeholder;
+        label.append(control);
+        modalFields.append(label);
+      });
+      modal.dataset.editor = title;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      modalFields.querySelector("input, textarea, select").focus();
+      modal.onSave = onSave;
+    }
+
+    function readEditorValues() {
+      const values = {};
+      for (const control of modalFields.querySelectorAll("input, textarea, select")) {
+        const value = control.value.trim();
+        if (!control.checkValidity()) {
+          control.reportValidity();
+          return null;
+        }
+        if (control.required && !value) {
+          showToast("Lengkapi semua kolom yang wajib diisi.");
+          control.focus();
+          return null;
+        }
+        values[control.dataset.key] = value;
+      }
+      return values;
+    }
+
+    function openProfileEditor() {
+      openEditor("Edit profil", [
+        { key: "name", label: "Nama", value: profile.name, required: true },
+        { key: "headline", label: "Headline", value: profile.headline, multiline: true },
+        { key: "location", label: "Lokasi", value: profile.location },
+        { key: "email", label: "Email", value: profile.email, type: "email" },
+        { key: "company", label: "Perusahaan", value: profile.company },
+        { key: "education", label: "Pendidikan", value: profile.education }
+      ], (values) => saveData({ ...profile, ...values }, "Profil berhasil diperbarui."));
+    }
+
+    function openExperienceEditor(experience, index) {
+      const current = experience || { role: "", company: "", employment: "", dates: "", description: "" };
+      openEditor(experience ? "Edit pengalaman" : "Tambah pengalaman", [
+        { key: "role", label: "Posisi", value: current.role, required: true },
+        { key: "company", label: "Perusahaan", value: current.company, required: true },
+        { key: "employment", label: "Jenis pekerjaan", value: current.employment },
+        { key: "dates", label: "Periode", value: current.dates },
+        { key: "description", label: "Deskripsi", value: current.description, multiline: true }
+      ], (values) => {
+        const experiences = [...profile.experiences];
+        if (index === undefined) experiences.push(values);
+        else experiences[index] = values;
+        saveData({ ...profile, experiences }, "Pengalaman berhasil diperbarui.");
+      });
+    }
+
+    function openSuggestedPersonEditor(person, index) {
+      const current = person || { name: "", headline: "", photo: "" };
+      openEditor(person ? "Edit orang" : "Tambah orang", [
+        { key: "name", label: "Nama", value: current.name, required: true },
+        { key: "headline", label: "Profesi / keterangan", value: current.headline },
+        { key: "photo", label: "URL foto (opsional)", value: current.photo, type: "url" }
+      ], (values) => {
+        const suggestedPeople = [...profile.suggestedPeople];
+        if (index === undefined) suggestedPeople.push(values);
+        else suggestedPeople[index] = values;
+        saveData({ ...profile, suggestedPeople }, "Daftar orang berhasil diperbarui.");
+      });
+    }
+
+    document.getElementById("editProfile").addEventListener("click", openProfileEditor);
+    document.getElementById("editAbout").addEventListener("click", () => {
+      openEditor("Edit tentang", [
+        { key: "about", label: "Tentang saya", value: profile.about, multiline: true, rows: 8 }
+      ], (values) => saveData({ ...profile, ...values }, "Biodata berhasil diperbarui."));
+    });
+    document.getElementById("editSkills").addEventListener("click", () => {
+      openEditor("Edit keahlian", [
+        { key: "skills", label: "Daftar keahlian (pisahkan dengan koma)", value: profile.skills.join(", "), multiline: true }
+      ], (values) => {
+        const skills = values.skills.split(",").map((skill) => skill.trim()).filter(Boolean);
+        saveData({ ...profile, skills }, "Keahlian berhasil diperbarui.");
+      });
+    });
+    document.getElementById("editPublicProfile").addEventListener("click", () => {
+      openEditor("Edit publikasi profil", [
+        {
+          key: "publicEnabled",
+          label: "Status profil publik",
+          value: String(profile.publicEnabled),
+          options: [
+            { value: "true", label: "Aktif" },
+            { value: "false", label: "Nonaktif" }
+          ]
+        },
+        { key: "publicUrl", label: "URL profil publik", value: profile.publicUrl, required: true }
+      ], (values) => saveData({
+        ...profile,
+        publicEnabled: values.publicEnabled === "true",
+        publicUrl: values.publicUrl
+      }, "Publikasi profil berhasil diperbarui."));
+    });
+
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("saveProfile").addEventListener("click", () => {
+      const values = readEditorValues();
+      if (values && typeof modal.onSave === "function") modal.onSave(values);
+    });
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.getElementById("experienceList").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const index = Number(button.dataset.index);
+      if (button.dataset.action === "edit") openExperienceEditor(profile.experiences[index], index);
+      if (button.dataset.action === "delete") {
+        const experiences = profile.experiences.filter((_, itemIndex) => itemIndex !== index);
+        saveData({ ...profile, experiences }, "Pengalaman berhasil dihapus.");
+      }
+    });
+    document.getElementById("addExperience").addEventListener("click", () => openExperienceEditor());
+
+    document.getElementById("addSuggestedPerson").addEventListener("click", () => openSuggestedPersonEditor());
+    document.getElementById("suggestedPeople").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.classList.contains("connect-mini")) {
+        button.textContent = "✓ Terkirim";
+        button.disabled = true;
+        return;
+      }
+      const index = Number(button.dataset.index);
+      if (button.dataset.action === "edit") openSuggestedPersonEditor(profile.suggestedPeople[index], index);
+      if (button.dataset.action === "delete") {
+        const suggestedPeople = profile.suggestedPeople.filter((_, personIndex) => personIndex !== index);
+        saveData({ ...profile, suggestedPeople }, "Orang berhasil dihapus.");
+      }
     });
 
     document.getElementById("connectBtn").addEventListener("click", (event) => {
@@ -662,25 +1008,39 @@ Minat utama: JavaScript, React, desain sistem, dan pengembangan web modern.</p>
     document.getElementById("moreBtn").addEventListener("click", () => showToast("Menu opsi lainnya"));
     document.getElementById("contactLink").addEventListener("click", (event) => {
       event.preventDefault();
-      showToast("Email: husni@example.com");
+      showToast(profile.email ? `Email: ${profile.email}` : "Email belum ditambahkan.");
     });
 
-    document.querySelectorAll(".connect-mini").forEach((button) => {
-      button.addEventListener("click", () => {
-        button.textContent = "✓ Terkirim";
-        button.disabled = true;
-      });
+    document.getElementById("editProfilePhoto").addEventListener("click", () => {
+      document.getElementById("photoInput").click();
     });
-
-    document.querySelectorAll(".skill").forEach((button) => {
-      button.addEventListener("click", () => showToast(`Keahlian: ${button.textContent}`));
+    document.getElementById("photoInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Pilih file gambar untuk foto profil.");
+        return;
+      }
+      if (file.size > 1024 * 1024) {
+        showToast("Ukuran foto maksimal 1 MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          saveData({ ...profile, photo: reader.result }, "Foto profil berhasil diperbarui.");
+        }
+      };
+      reader.onerror = () => showToast("Foto tidak dapat dibaca. Coba file lain.");
+      reader.readAsDataURL(file);
     });
-
-    document.getElementById("addExperience").addEventListener("click", () => showToast("Fitur tambah pengalaman"));
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") modal.classList.remove("open");
+      if (event.key === "Escape") closeModal();
     });
+
+    renderProfile();
   </script>
 </body>
 </html>
